@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path2Learning - Terraform & OpenStack</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #1e293b;
+            background: #ffffff;
+        }
+        
+        /* Header */
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+        
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .logo {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            margin-bottom: 3rem;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #1e293b;
+        }
+        
+        .card p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Code Editor Area */
+        .code-editor {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .code-editor h3 {
+            margin-bottom: 1rem;
+            color: #10b981;
+        }
+        
+        .code-sample {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid #334155;
+            overflow-x: auto;
+        }
+        
+        /* Progress Section */
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #10b981);
+            transition: width 0.3s ease;
+        }
+        
+        /* Progress Path Styles */
+        .progress-path {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .path-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .path-details {
+            flex: 1;
+        }
+        
+        .path-item .progress-bar {
+            width: 120px;
+            margin: 0 1rem;
+        }
+        
+        /* Progress Fill Variants */
+        .progress-fill.terraform {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+        
+        .progress-fill.openstack {
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+        }
+        
+        .progress-fill.cicd {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+            
+            .nav-menu {
+                gap: 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Theme Toggle */
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        /* Dark mode */
+        [data-theme="dark"] {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] .hero {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        }
+        
+        [data-theme="dark"] .card {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        
+        [data-theme="dark"] .card h3 {
+            color: #f8fafc;
+        }
+        
+        [data-theme="dark"] .card p {
+            color: #cbd5e1;
+        }
+    </style>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <div class="nav-brand">
+                <img src="assets/logo.svg" alt="Path2Learning" class="logo">
+                <span>Path2Learning</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="#" class="nav-link active" data-section="home">
+                    <span>🏠</span> Home
+                </a>
+                <a href="#" class="nav-link" data-section="tutorials">
+                    <span>📚</span> Tutorials
+                </a>
+                <a href="#" class="nav-link" data-section="labs">
+                    <span>🧪</span> Labs
+                </a>
+                <a href="#" class="nav-link" data-section="progress">
+                    <span>📊</span> Progress
+                </a>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <h1>Master Terraform & OpenStack</h1>
+                <p>Interactive learning platform with hands-on tutorials and real-world labs</p>
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <a href="#" class="btn btn-primary" onclick="showSection('tutorials')">
+                        🚀 Start Learning
+                    </a>
+                    <a href="#" class="btn btn-secondary" onclick="showSection('labs')">
+                        🧪 Try Labs
+                    </a>
+                </div>
+            </div>
+            
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>🎯 Beginner Path</h3>
+                    <p>Start with Terraform basics and Infrastructure as Code fundamentals</p>
+                    <a href="#" class="btn btn-primary" onclick="showSection('tutorials')">Start Path</a>
+                </div>
+                
+                <div class="card">
+                    <h3>⚡ Advanced Path</h3>
+                    <p>Complex deployments, modules, and production best practices</p>
+                    <a href="#" class="btn btn-primary" onclick="showSection('tutorials')">Start Path</a>
+                </div>
+                
+                <div class="card">
+                    <h3>☁️ OpenStack</h3>
+                    <p>Cloud platform management and resource orchestration</p>
+                    <a href="#" class="btn btn-primary" onclick="showSection('tutorials')">Start Path</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tutorials Section -->
+        <section id="tutorials" class="section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 2rem; text-align: center;">📚 Interactive Tutorials</h2>
+            
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Terraform Basics</h3>
+                    <p>Learn Infrastructure as Code fundamentals with hands-on examples</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #10b981; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">BEGINNER</span>
+                        <span style="float: right; color: #64748b;">⏱️ 45 min</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startTutorial('terraform-basics')">Start Tutorial</a>
+                </div>
+                
+                <div class="card">
+                    <h3>OpenStack Fundamentals</h3>
+                    <p>Understanding cloud services and resource management</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #10b981; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">BEGINNER</span>
+                        <span style="float: right; color: #64748b;">⏱️ 60 min</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startTutorial('openstack-basics')">Start Tutorial</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Terraform Modules</h3>
+                    <p>Create reusable infrastructure components</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #f59e0b; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">INTERMEDIATE</span>
+                        <span style="float: right; color: #64748b;">⏱️ 90 min</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startTutorial('terraform-modules')">Start Tutorial</a>
+                </div>
+                
+                <div class="card">
+                    <h3>CI/CD with GitHub Actions</h3>
+                    <p>Automate infrastructure deployment and validation</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #ef4444; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">ADVANCED</span>
+                        <span style="float: right; color: #64748b;">⏱️ 120 min</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startTutorial('cicd-github')">Start Tutorial</a>
+                </div>
+            </div>
+            
+            <!-- Interactive Code Editor -->
+            <div class="terraform-editor-container" style="margin: 2rem 0;">
+                <div class="editor-header">
+                    <h3>💻 Interactive Terraform Editor</h3>
+                    <div class="editor-header-actions">
+                        <span id="editor-status" style="color: #10b981; font-size: 0.9rem;">✅ Ready</span>
+                        <button id="validate-btn" class="btn btn-secondary" style="margin-left: 1rem;">✅ Validate</button>
+                        <button id="format-btn" class="btn btn-secondary">🎨 Format</button>
+                        <button id="save-btn" class="btn btn-primary">💾 Save</button>
+                    </div>
+                </div>
+                
+                <!-- Monaco Editor Container -->
+                <div id="terraform-editor" style="height: 450px; border-radius: 0 0 12px 12px;"></div>
+                
+                <!-- Editor Features -->
+                <div style="background: #f8fafc; padding: 1rem; border-top: 1px solid #e2e8f0; border-radius: 0 0 12px 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <span style="font-size: 0.9rem; color: #64748b;">✨ Features:</span>
+                            <span style="font-size: 0.8rem; background: #e2e8f0; padding: 0.25rem 0.5rem; border-radius: 4px;">Syntax Highlighting</span>
+                            <span style="font-size: 0.8rem; background: #e2e8f0; padding: 0.25rem 0.5rem; border-radius: 4px;">Auto-completion</span>
+                            <span style="font-size: 0.8rem; background: #e2e8f0; padding: 0.25rem 0.5rem; border-radius: 4px;">Error Detection</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: #64748b;">
+                            <span>💡 Tip: Press Ctrl+S to save</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Examples -->
+            <div style="margin: 2rem 0;">
+                <h4 style="margin-bottom: 1rem;">📖 Quick Examples</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <button class="example-btn" onclick="loadExample('basic-instance')" style="padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; text-align: left; transition: all 0.2s;">
+                        <strong>🖥️ Basic Instance</strong><br>
+                        <span style="font-size: 0.8rem; color: #64748b;">Simple compute instance</span>
+                    </button>
+                    <button class="example-btn" onclick="loadExample('network-setup')" style="padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; text-align: left; transition: all 0.2s;">
+                        <strong>🌐 Network Setup</strong><br>
+                        <span style="font-size: 0.8rem; color: #64748b;">VPC and subnets</span>
+                    </button>
+                    <button class="example-btn" onclick="loadExample('load-balancer')" style="padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; text-align: left; transition: all 0.2s;">
+                        <strong>⚖️ Load Balancer</strong><br>
+                        <span style="font-size: 0.8rem; color: #64748b;">HA web application</span>
+                    </button>
+                    <button class="example-btn" onclick="loadExample('database')" style="padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; text-align: left; transition: all 0.2s;">
+                        <strong>�️ Database</strong><br>
+                        <span style="font-size: 0.8rem; color: #64748b;">Managed database service</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Labs Section -->
+        <section id="labs" class="section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 2rem; text-align: center;">🧪 Hands-on Labs</h2>
+            
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>WordPress Deployment</h3>
+                    <p>Deploy a complete WordPress application with MariaDB backend on OpenStack</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #3b82f6; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">REALISTIC</span>
+                        <span style="float: right; color: #64748b;">⏱️ 2 hours</span>
+                    </div>
+                    <div style="margin: 1rem 0; font-size: 0.9rem; color: #64748b;">
+                        <div>✅ Deploy MariaDB server</div>
+                        <div>✅ Configure WordPress application</div>
+                        <div>✅ Set up networking and security</div>
+                        <div>✅ Configure floating IP access</div>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startLab('wordpress')">Start Lab</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Infrastructure Scaling</h3>
+                    <p>Learn to scale infrastructure dynamically based on demand</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #8b5cf6; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">ADVANCED</span>
+                        <span style="float: right; color: #64748b;">⏱️ 3 hours</span>
+                    </div>
+                    <div style="margin: 1rem 0; font-size: 0.9rem; color: #64748b;">
+                        <div>✅ Implement auto-scaling groups</div>
+                        <div>✅ Configure load balancers</div>
+                        <div>✅ Set up monitoring and alerts</div>
+                        <div>✅ Optimize resource utilization</div>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startLab('scaling')">Start Lab</a>
+                </div>
+                
+                <div class="card">
+                    <h3>Security Hardening</h3>
+                    <p>Implement security best practices in cloud infrastructure</p>
+                    <div style="margin: 1rem 0;">
+                        <span style="background: #ef4444; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem;">EXPERT</span>
+                        <span style="float: right; color: #64748b;">⏱️ 2.5 hours</span>
+                    </div>
+                    <div style="margin: 1rem 0; font-size: 0.9rem; color: #64748b;">
+                        <div>✅ Configure security groups</div>
+                        <div>✅ Implement network segmentation</div>
+                        <div>✅ Set up key management</div>
+                        <div>✅ Enable audit logging</div>
+                    </div>
+                    <a href="#" class="btn btn-primary" onclick="startLab('security')">Start Lab</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section id="progress" class="section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 2rem; text-align: center;">📊 Your Learning Journey</h2>
+            
+            <!-- Progress Overview Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;" id="progress-overview">
+                <div class="card">
+                    <h3>📈 Overall Progress</h3>
+                    <div style="font-size: 2rem; font-weight: bold; color: #2563eb; margin: 1rem 0;" id="overall-progress">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%;" id="overall-progress-bar"></div>
+                    </div>
+                    <p style="margin-top: 0.5rem;" id="progress-details">0 of 0 tutorials completed</p>
+                </div>
+                
+                <div class="card">
+                    <h3>🔥 Current Streak</h3>
+                    <div style="font-size: 2rem; font-weight: bold; color: #10b981; margin: 1rem 0;" id="current-streak">0 days</div>
+                    <p id="streak-message">Start learning to build your streak!</p>
+                </div>
+                
+                <div class="card">
+                    <h3>🏆 Level & XP</h3>
+                    <div style="font-size: 2rem; font-weight: bold; color: #f59e0b; margin: 1rem 0;" id="level-display">Level 1</div>
+                    <p id="xp-display">0 XP earned</p>
+                    <div class="progress-bar" style="margin-top: 0.5rem;">
+                        <div class="progress-fill" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #d97706);" id="level-progress-bar"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🎯 Achievements</h3>
+                    <div style="font-size: 1.5rem; margin: 1rem 0;" id="achievement-icons">🏆</div>
+                    <p id="achievement-count">0 achievements unlocked</p>
+                    <button class="btn btn-secondary" onclick="progressDashboard.show()" style="margin-top: 0.5rem; width: 100%;">
+                        View Detailed Progress
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Learning Paths Progress -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div class="card">
+                    <h3>🌱 Terraform Path</h3>
+                    <div class="progress-path" id="terraform-path">
+                        <div class="path-item">
+                            <div class="path-details">
+                                <strong>Terraform Basics</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="terraform-basics-status">Not started</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill terraform" style="width: 0%;" id="terraform-basics-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="terraform-basics-percent">0%</span>
+                        </div>
+                        
+                        <div class="path-item">
+                            <div class="path-details">
+                                <strong>Terraform Modules</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="terraform-modules-status">Locked</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill terraform" style="width: 0%;" id="terraform-modules-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="terraform-modules-percent">0%</span>
+                        </div>
+                        
+                        <div class="path-item" style="border-bottom: none;">
+                            <div class="path-details">
+                                <strong>Advanced Terraform</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="terraform-advanced-status">Locked</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill terraform" style="width: 0%;" id="terraform-advanced-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="terraform-advanced-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>☁️ OpenStack Path</h3>
+                    <div class="progress-path" id="openstack-path">
+                        <div class="path-item">
+                            <div class="path-details">
+                                <strong>OpenStack Fundamentals</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="openstack-fundamentals-status">Not started</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill openstack" style="width: 0%;" id="openstack-fundamentals-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="openstack-fundamentals-percent">0%</span>
+                        </div>
+                        
+                        <div class="path-item">
+                            <div class="path-details">
+                                <strong>Network Management</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="openstack-networking-status">Locked</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill openstack" style="width: 0%;" id="openstack-networking-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="openstack-networking-percent">0%</span>
+                        </div>
+                        
+                        <div class="path-item" style="border-bottom: none;">
+                            <div class="path-details">
+                                <strong>Compute Services</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="openstack-compute-status">Locked</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill openstack" style="width: 0%;" id="openstack-compute-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="openstack-compute-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>⚙️ CI/CD Path</h3>
+                    <div class="progress-path" id="cicd-path">
+                        <div class="path-item">
+                            <div class="path-details">
+                                <strong>GitHub Actions</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="cicd-github-status">Not started</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill cicd" style="width: 0%;" id="cicd-github-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="cicd-github-percent">0%</span>
+                        </div>
+                        
+                        <div class="path-item" style="border-bottom: none;">
+                            <div class="path-details">
+                                <strong>Automation Pipeline</strong>
+                                <div style="color: #64748b; font-size: 0.9rem;" id="cicd-automation-status">Locked</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill cicd" style="width: 0%;" id="cicd-automation-progress"></div>
+                            </div>
+                            <span style="color: #94a3b8; font-weight: bold;" id="cicd-automation-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div style="margin-top: 3rem; text-align: center;">
+                <h3 style="margin-bottom: 1.5rem;">📈 Quick Stats</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #2563eb;" id="total-time">0h</div>
+                        <div style="color: #64748b; margin-top: 0.5rem;">Total Learning Time</div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #10b981;" id="code-executions">0</div>
+                        <div style="color: #64748b; margin-top: 0.5rem;">Code Executions</div>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #f59e0b;" id="labs-completed">0</div>
+                        <div style="color: #64748b; margin-top: 0.5rem;">Labs Completed</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+        // Simple navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show target section
+            document.getElementById(sectionName).classList.add('active');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.section === sectionName) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        
+        // Navigation click handlers
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                showSection(link.dataset.section);
+            });
+        });
+        
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.querySelector('.theme-toggle');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+        
+        // Tutorial and lab functions
+        function startTutorial(tutorialId) {
+            alert(`🚀 Starting tutorial: ${tutorialId}\n\nThis would open the interactive tutorial with code editor!`);
+        }
+        
+        function startLab(labId) {
+            alert(`🧪 Starting lab: ${labId}\n\nThis would launch the hands-on lab environment!`);
+        }
+        
+        // Simple notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                background: ${type === 'success' ? '#10b981' : '#2563eb'};
+                color: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Add slide-in animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            
+            .example-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                border-color: #2563eb;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize Terraform Editor
+        let editor = null;
+
+        // Load the editor when DOM is ready
+        async function initializeEditor() {
+            try {
+                // Load the Terraform editor script
+                const script = document.createElement('script');
+                script.src = './js/terraform-editor.js';
+                script.onload = async () => {
+                    // Create editor instance
+                    editor = new TerraformEditor('terraform-editor', {
+                        theme: document.body.getAttribute('data-theme') === 'dark' ? 'vs-dark' : 'vs-light'
+                    });
+                    
+                    // Initialize the editor
+                    await editor.initialize();
+                    
+                    // Setup event listeners
+                    setupEditorControls();
+                    
+                    document.getElementById('editor-status').textContent = '✅ Ready';
+                    document.getElementById('editor-status').style.color = '#10b981';
+                };
+                script.onerror = () => {
+                    document.getElementById('editor-status').textContent = '❌ Failed to load';
+                    document.getElementById('editor-status').style.color = '#ef4444';
+                };
+                document.head.appendChild(script);
+            } catch (error) {
+                console.error('Failed to initialize editor:', error);
+                document.getElementById('editor-status').textContent = '❌ Error';
+                document.getElementById('editor-status').style.color = '#ef4444';
+            }
+        }
+
+        // Setup editor control buttons
+        function setupEditorControls() {
+            document.getElementById('validate-btn').addEventListener('click', () => {
+                if (editor) {
+                    editor.validateContent();
+                    showNotification('Code validated! Check the editor for any issues.', 'success');
+                }
+            });
+
+            document.getElementById('format-btn').addEventListener('click', () => {
+                if (editor) {
+                    editor.format();
+                    showNotification('Code formatted!', 'success');
+                }
+            });
+
+            document.getElementById('save-btn').addEventListener('click', () => {
+                if (editor) {
+                    editor.save();
+                }
+            });
+
+            // Listen for editor events
+            if (editor) {
+                editor.on('save', (event) => {
+                    console.log('Configuration saved:', event.detail);
+                    // Here you could save to localStorage, send to server, etc.
+                    localStorage.setItem('terraform-config', event.detail);
+                });
+
+                editor.on('contentChanged', (event) => {
+                    // Auto-save to localStorage
+                    localStorage.setItem('terraform-config-draft', event.detail);
+                });
+            }
+        }
+
+        // Load example configurations
+        function loadExample(exampleType) {
+            if (!editor) {
+                showNotification('Editor is not ready yet. Please wait...', 'info');
+                return;
+            }
+
+            const examples = {
+                'basic-instance': `# Basic OpenStack Compute Instance
+terraform {
+  required_providers {
+    openstack = {
+      source  = "terraform-provider-openstack/openstack"
+      version = "~> 1.48.0"
+    }
+  }
+}
+
+provider "openstack" {
+  # Configuration from environment or clouds.yaml
+}
+
+# Create a basic compute instance
+resource "openstack_compute_instance_v2" "web_server" {
+  name            = "web-server-01"
+  image_name      = "Ubuntu 22.04 LTS"
+  flavor_name     = "m1.small"
+  security_groups = ["default"]
+  
+  network {
+    name = "private_network"
+  }
+  
+  # User data for initial setup
+  user_data = base64encode(<<-EOF
+    #!/bin/bash
+    apt-get update
+    apt-get install -y nginx
+    systemctl start nginx
+    systemctl enable nginx
+  EOF
+  )
+}
+
+# Output the instance details
+output "instance_ip" {
+  description = "Public IP address of the web server"
+  value       = openstack_compute_instance_v2.web_server.access_ip_v4
+}
+
+output "instance_id" {
+  description = "ID of the created instance"
+  value       = openstack_compute_instance_v2.web_server.id
+}`,
+
+                'network-setup': `# OpenStack Network Infrastructure
+terraform {
+  required_providers {
+    openstack = {
+      source  = "terraform-provider-openstack/openstack"
+      version = "~> 1.48.0"
+    }
+  }
+}
+
+# Create a private network
+resource "openstack_networking_network_v2" "private_network" {
+  name           = "private-network"
+  admin_state_up = "true"
+}
+
+# Create a subnet
+resource "openstack_networking_subnet_v2" "private_subnet" {
+  name       = "private-subnet"
+  network_id = openstack_networking_network_v2.private_network.id
+  cidr       = "192.168.1.0/24"
+  ip_version = 4
+  
+  allocation_pool {
+    start = "192.168.1.10"
+    end   = "192.168.1.200"
+  }
+  
+  dns_nameservers = ["8.8.8.8", "1.1.1.1"]
+}
+
+# Create a router
+resource "openstack_networking_router_v2" "router" {
+  name                = "main-router"
+  admin_state_up      = "true"
+  external_network_id = data.openstack_networking_network_v2.external.id
+}
+
+# Attach subnet to router
+resource "openstack_networking_router_interface_v2" "router_interface" {
+  router_id = openstack_networking_router_v2.router.id
+  subnet_id = openstack_networking_subnet_v2.private_subnet.id
+}
+
+# Data source for external network
+data "openstack_networking_network_v2" "external" {
+  name = "public"
+}
+
+# Security group for web servers
+resource "openstack_networking_secgroup_v2" "web_sg" {
+  name        = "web-security-group"
+  description = "Security group for web servers"
+}
+
+# Allow HTTP traffic
+resource "openstack_networking_secgroup_rule_v2" "web_http" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 80
+  port_range_max    = 80
+  remote_ip_prefix  = "0.0.0.0/0"
+  security_group_id = openstack_networking_secgroup_v2.web_sg.id
+}
+
+# Allow HTTPS traffic
+resource "openstack_networking_secgroup_rule_v2" "web_https" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 443
+  port_range_max    = 443
+  remote_ip_prefix  = "0.0.0.0/0"
+  security_group_id = openstack_networking_secgroup_v2.web_sg.id
+}
+
+# Allow SSH access
+resource "openstack_networking_secgroup_rule_v2" "web_ssh" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 22
+  port_range_max    = 22
+  remote_ip_prefix  = "10.0.0.0/8"
+  security_group_id = openstack_networking_secgroup_v2.web_sg.id
+}`,
+
+                'load-balancer': `# High Availability Web Application with Load Balancer
+terraform {
+  required_providers {
+    openstack = {
+      source  = "terraform-provider-openstack/openstack"
+      version = "~> 1.48.0"
+    }
+  }
+}
+
+# Variables
+variable "instance_count" {
+  description = "Number of web server instances"
+  type        = number
+  default     = 3
+}
+
+variable "key_pair" {
+  description = "Key pair name for instances"
+  type        = string
+  default     = "my-keypair"
+}
+
+# Load balancer
+resource "openstack_lb_loadbalancer_v2" "web_lb" {
+  name          = "web-loadbalancer"
+  vip_subnet_id = data.openstack_networking_subnet_v2.private_subnet.id
+}
+
+# Load balancer listener
+resource "openstack_lb_listener_v2" "web_listener" {
+  name                     = "web-listener"
+  protocol                 = "HTTP"
+  protocol_port            = 80
+  loadbalancer_id          = openstack_lb_loadbalancer_v2.web_lb.id
+  default_tls_container_ref = ""
+}
+
+# Load balancer pool
+resource "openstack_lb_pool_v2" "web_pool" {
+  name        = "web-pool"
+  protocol    = "HTTP"
+  lb_method   = "ROUND_ROBIN"
+  listener_id = openstack_lb_listener_v2.web_listener.id
+}
+
+# Health monitor
+resource "openstack_lb_monitor_v2" "web_monitor" {
+  name           = "web-monitor"
+  pool_id        = openstack_lb_pool_v2.web_pool.id
+  type           = "HTTP"
+  delay          = 30
+  timeout        = 10
+  max_retries    = 3
+  url_path       = "/health"
+  http_method    = "GET"
+  expected_codes = "200"
+}
+
+# Web server instances
+resource "openstack_compute_instance_v2" "web_servers" {
+  count           = var.instance_count
+  name            = "web-server-\${count.index + 1}"
+  image_name      = "Ubuntu 22.04 LTS"
+  flavor_name     = "m1.small"
+  key_pair        = var.key_pair
+  security_groups = [openstack_networking_secgroup_v2.web_sg.name]
+  
+  network {
+    name = data.openstack_networking_network_v2.private_network.name
+  }
+  
+  user_data = base64encode(templatefile("user_data.sh", {
+    server_id = count.index + 1
+  }))
+}
+
+# Load balancer members
+resource "openstack_lb_member_v2" "web_members" {
+  count         = var.instance_count
+  name          = "web-member-\${count.index + 1}"
+  address       = openstack_compute_instance_v2.web_servers[count.index].access_ip_v4
+  protocol_port = 80
+  pool_id       = openstack_lb_pool_v2.web_pool.id
+  subnet_id     = data.openstack_networking_subnet_v2.private_subnet.id
+}
+
+# Floating IP for load balancer
+resource "openstack_networking_floatingip_v2" "web_lb_fip" {
+  pool = "public"
+}
+
+resource "openstack_networking_floatingip_associate_v2" "web_lb_fip_assoc" {
+  floating_ip = openstack_networking_floatingip_v2.web_lb_fip.address
+  port_id     = openstack_lb_loadbalancer_v2.web_lb.vip_port_id
+}
+
+# Data sources
+data "openstack_networking_network_v2" "private_network" {
+  name = "private-network"
+}
+
+data "openstack_networking_subnet_v2" "private_subnet" {
+  name = "private-subnet"
+}
+
+# Security group
+resource "openstack_networking_secgroup_v2" "web_sg" {
+  name        = "web-lb-security-group"
+  description = "Security group for load balanced web servers"
+}
+
+# Outputs
+output "load_balancer_ip" {
+  description = "Public IP of the load balancer"
+  value       = openstack_networking_floatingip_v2.web_lb_fip.address
+}
+
+output "web_server_ips" {
+  description = "Private IPs of web servers"
+  value       = openstack_compute_instance_v2.web_servers[*].access_ip_v4
+}`,
+
+                'database': `# Managed Database Service with OpenStack
+terraform {
+  required_providers {
+    openstack = {
+      source  = "terraform-provider-openstack/openstack"
+      version = "~> 1.48.0"
+    }
+  }
+}
+
+# Variables
+variable "db_password" {
+  description = "Database root password"
+  type        = string
+  sensitive   = true
+}
+
+variable "db_name" {
+  description = "Database name"
+  type        = string
+  default     = "webapp_db"
+}
+
+# Database instance
+resource "openstack_db_instance_v1" "webapp_db" {
+  name      = "webapp-database"
+  datastore {
+    type    = "mysql"
+    version = "8.0"
+  }
+  
+  flavor_id = data.openstack_compute_flavor_v2.db_flavor.id
+  size      = 20
+  
+  network {
+    uuid = data.openstack_networking_network_v2.private_network.id
+  }
+  
+  security_groups = [openstack_networking_secgroup_v2.db_sg.name]
+}
+
+# Database
+resource "openstack_db_database_v1" "webapp_database" {
+  name        = var.db_name
+  instance_id = openstack_db_instance_v1.webapp_db.id
+}
+
+# Database user
+resource "openstack_db_user_v1" "webapp_user" {
+  name        = "webapp_user"
+  instance_id = openstack_db_instance_v1.webapp_db.id
+  password    = var.db_password
+  
+  databases = [openstack_db_database_v1.webapp_database.name]
+}
+
+# Security group for database
+resource "openstack_networking_secgroup_v2" "db_sg" {
+  name        = "database-security-group"
+  description = "Security group for database servers"
+}
+
+# Allow MySQL access from web servers
+resource "openstack_networking_secgroup_rule_v2" "db_mysql" {
+  direction         = "ingress"
+  ethertype         = "IPv4"
+  protocol          = "tcp"
+  port_range_min    = 3306
+  port_range_max    = 3306
+  remote_group_id   = openstack_networking_secgroup_v2.web_sg.id
+  security_group_id = openstack_networking_secgroup_v2.db_sg.id
+}
+
+# Web server security group (for reference)
+resource "openstack_networking_secgroup_v2" "web_sg" {
+  name        = "web-security-group"
+  description = "Security group for web servers"
+}
+
+# Database backup configuration
+resource "openstack_db_configuration_v1" "webapp_db_config" {
+  name        = "webapp-db-config"
+  description = "Database configuration for webapp"
+  
+  datastore {
+    type    = "mysql"
+    version = "8.0"
+  }
+  
+  configuration {
+    name  = "max_connections"
+    value = "200"
+  }
+  
+  configuration {
+    name  = "innodb_buffer_pool_size"
+    value = "1G"
+  }
+  
+  configuration {
+    name  = "query_cache_size"
+    value = "32M"
+  }
+}
+
+# Apply configuration to instance
+resource "openstack_db_instance_v1" "webapp_db_configured" {
+  name             = "webapp-database-configured"
+  configuration_id = openstack_db_configuration_v1.webapp_db_config.id
+  
+  datastore {
+    type    = "mysql"
+    version = "8.0"
+  }
+  
+  flavor_id = data.openstack_compute_flavor_v2.db_flavor.id
+  size      = 50
+  
+  network {
+    uuid = data.openstack_networking_network_v2.private_network.id
+  }
+}
+
+# Data sources
+data "openstack_networking_network_v2" "private_network" {
+  name = "private-network"
+}
+
+data "openstack_compute_flavor_v2" "db_flavor" {
+  name = "m1.medium"
+}
+
+# Outputs
+output "database_endpoint" {
+  description = "Database connection endpoint"
+  value       = openstack_db_instance_v1.webapp_db.hostname
+}
+
+output "database_port" {
+  description = "Database port"
+  value       = "3306"
+}
+
+output "database_name" {
+  description = "Database name"
+  value       = openstack_db_database_v1.webapp_database.name
+}`
+            };
+
+            if (examples[exampleType]) {
+                editor.setValue(examples[exampleType]);
+                showNotification(`Loaded ${exampleType.replace('-', ' ')} example!`, 'success');
+                
+                // Update button states
+                document.querySelectorAll('.example-btn').forEach(btn => {
+                    btn.style.borderColor = '#e2e8f0';
+                    btn.style.background = 'white';
+                });
+                
+                // Highlight selected button
+                event.target.style.borderColor = '#2563eb';
+                event.target.style.background = '#f1f5f9';
+            }
+        }
+
+        // Theme change handler for editor
+        function updateEditorTheme() {
+            if (editor && editor.editor) {
+                const theme = document.body.getAttribute('data-theme') === 'dark' ? 'vs-dark' : 'vs-light';
+                monaco.editor.setTheme(theme);
+            }
+        }
+
+        // Initialize editor when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeEditor);
+        } else {
+            initializeEditor();
+        }
+
+        // Update editor theme when theme changes
+        const originalToggleTheme = toggleTheme;
+        toggleTheme = function() {
+            originalToggleTheme();
+            setTimeout(updateEditorTheme, 100);
+        };
+
+        // Initialize Progress Tracking System
+        let progressTracker = null;
+        let progressDashboard = null;
+        let tutorialEngine = null;
+
+        async function initializeProgressSystem() {
+            try {
+                // Load progress tracker script
+                const trackerScript = document.createElement('script');
+                trackerScript.src = './js/progress-tracker.js';
+                trackerScript.onload = async () => {
+                    // Load dashboard script
+                    const dashboardScript = document.createElement('script');
+                    dashboardScript.src = './js/progress-dashboard.js';
+                    dashboardScript.onload = async () => {
+                        // Load tutorial engine script
+                        const tutorialScript = document.createElement('script');
+                        tutorialScript.src = './js/tutorial-engine.js';
+                        tutorialScript.onload = () => {
+                            // Load lab environment script
+                            const labScript = document.createElement('script');
+                            labScript.src = './js/lab-environment.js';
+                            labScript.onload = () => {
+                                // Load search and filtering script
+                                const searchScript = document.createElement('script');
+                                searchScript.src = './js/search-filtering.js';
+                                searchScript.onload = () => {
+                                    // Load user settings script
+                                    const settingsScript = document.createElement('script');
+                                    settingsScript.src = './js/user-settings.js';
+                                    settingsScript.onload = () => {
+                                        // Load advanced UX features script
+                                        const uxScript = document.createElement('script');
+                                        uxScript.src = './js/advanced-ux.js';
+                                        uxScript.onload = () => {
+                                            // Initialize all systems
+                                            progressTracker = new ProgressTracker();
+                                            progressDashboard = new ProgressDashboard(progressTracker);
+                                            tutorialEngine = new TutorialEngine(progressTracker);
+                                            window.labEnvironment = new LabEnvironment(progressTracker);
+                                            window.searchSystem = new SearchAndFiltering(progressTracker);
+                                            window.userSettings = new UserSettings(progressTracker);
+                                            
+                                            // Update progress display
+                                            updateProgressDisplay();
+                                            
+                                            // Setup event listeners
+                                            setupProgressEventListeners();
+                                            
+                                            console.log('✅ Complete learning platform with all advanced features initialized');
+                                        };
+                                        document.head.appendChild(uxScript);
+                                    };
+                                    document.head.appendChild(settingsScript);
+                                };
+                                document.head.appendChild(searchScript);
+                            };
+                            document.head.appendChild(labScript);
+                        };
+                        document.head.appendChild(tutorialScript);
+                    };
+                    document.head.appendChild(dashboardScript);
+                };
+                document.head.appendChild(trackerScript);
+            } catch (error) {
+                console.error('Failed to initialize progress system:', error);
+            }
+        }
+
+        function updateProgressDisplay() {
+            if (!progressTracker) return;
+            
+            const profile = progressTracker.getUserProfile();
+            const stats = profile.stats;
+            const achievements = progressTracker.getAchievements();
+            
+            // Update overview cards
+            const overallProgress = calculateOverallProgress(profile.progress);
+            document.getElementById('overall-progress').textContent = `${overallProgress}%`;
+            document.getElementById('overall-progress-bar').style.width = `${overallProgress}%`;
+            
+            const completedTutorials = countCompletedTutorials(profile.progress);
+            const totalTutorials = countTotalTutorials(profile.progress);
+            document.getElementById('progress-details').textContent = `${completedTutorials} of ${totalTutorials} tutorials completed`;
+            
+            // Update streak
+            document.getElementById('current-streak').textContent = `${stats.currentStreak} days`;
+            document.getElementById('streak-message').textContent = 
+                stats.currentStreak > 0 ? `Keep it up! You're on fire! 🔥` : 'Start learning to build your streak!';
+            
+            // Update level and XP
+            document.getElementById('level-display').textContent = `Level ${profile.level}`;
+            document.getElementById('xp-display').textContent = `${profile.totalXP.toLocaleString()} XP earned`;
+            
+            const currentLevelXP = (profile.level - 1) * 500;
+            const nextLevelXP = profile.level * 500;
+            const levelProgress = ((profile.totalXP - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100;
+            document.getElementById('level-progress-bar').style.width = `${Math.max(0, Math.min(100, levelProgress))}%`;
+            
+            // Update achievements
+            const unlockedAchievements = Object.values(achievements).filter(a => a.unlocked);
+            document.getElementById('achievement-icons').textContent = 
+                unlockedAchievements.map(a => a.icon).join(' ') || '�';
+            document.getElementById('achievement-count').textContent = 
+                `${unlockedAchievements.length} achievements unlocked`;
+            
+            // Update path progress
+            updatePathProgress('terraform', profile.progress.terraform);
+            updatePathProgress('openstack', profile.progress.openstack);
+            updatePathProgress('cicd', profile.progress.cicd);
+            
+            // Update quick stats
+            document.getElementById('total-time').textContent = `${Math.round(stats.totalTimeSpent / (1000 * 60 * 60))}h`;
+            document.getElementById('code-executions').textContent = stats.codeExecutions;
+            document.getElementById('labs-completed').textContent = stats.labsCompleted;
+        }
+
+        function calculateOverallProgress(progress) {
+            const allModules = Object.values(progress).flat()
+                .reduce((acc, category) => acc.concat(Object.values(category)), []);
+            
+            if (allModules.length === 0) return 0;
+            
+            const totalProgress = allModules.reduce((sum, module) => sum + module.progress, 0);
+            return Math.round(totalProgress / allModules.length);
+        }
+
+        function countCompletedTutorials(progress) {
+            return Object.values(progress).flat()
+                .reduce((acc, category) => acc.concat(Object.values(category)), [])
+                .filter(module => module.completed).length;
+        }
+
+        function countTotalTutorials(progress) {
+            return Object.values(progress).flat()
+                .reduce((acc, category) => acc.concat(Object.values(category)), []).length;
+        }
+
+        function updatePathProgress(pathName, pathData) {
+            Object.entries(pathData).forEach(([moduleKey, moduleData]) => {
+                const elementId = `${pathName}-${moduleKey}`;
+                
+                // Update status
+                const statusElement = document.getElementById(`${elementId}-status`);
+                if (statusElement) {
+                    if (moduleData.completed) {
+                        statusElement.textContent = 'Completed ✅';
+                        statusElement.style.color = '#10b981';
+                    } else if (moduleData.progress > 0) {
+                        statusElement.textContent = `In Progress (${moduleData.progress}%)`;
+                        statusElement.style.color = '#2563eb';
+                    } else {
+                        statusElement.textContent = 'Not started';
+                        statusElement.style.color = '#64748b';
+                    }
+                }
+                
+                // Update progress bar
+                const progressElement = document.getElementById(`${elementId}-progress`);
+                if (progressElement) {
+                    progressElement.style.width = `${moduleData.progress}%`;
+                }
+                
+                // Update percentage
+                const percentElement = document.getElementById(`${elementId}-percent`);
+                if (percentElement) {
+                    percentElement.textContent = `${moduleData.progress}%`;
+                    if (moduleData.completed) {
+                        percentElement.style.color = '#10b981';
+                    } else if (moduleData.progress > 0) {
+                        percentElement.style.color = '#2563eb';
+                    }
+                }
+            });
+        }
+
+        function setupProgressEventListeners() {
+            // Listen for tutorial events
+            document.addEventListener('tutorial:start', (e) => {
+                updateProgressDisplay();
+            });
+            
+            document.addEventListener('tutorial:complete', (e) => {
+                updateProgressDisplay();
+            });
+            
+            // Listen for achievement events
+            document.addEventListener('progress:achievementUnlocked', (e) => {
+                updateProgressDisplay();
+            });
+            
+            // Listen for level up events
+            document.addEventListener('progress:levelUp', (e) => {
+                updateProgressDisplay();
+            });
+        }
+
+        // Enhanced tutorial and lab functions with progress tracking
+        function startTutorial(tutorialId) {
+            if (tutorialEngine) {
+                // Use the interactive tutorial engine
+                tutorialEngine.startTutorial(tutorialId);
+            } else if (progressTracker) {
+                // Fallback to simple tracking
+                const event = new CustomEvent('tutorial:start', { detail: { tutorialId } });
+                document.dispatchEvent(event);
+                
+                showNotification(`🚀 Starting tutorial: ${tutorialId.replace('-', ' ')}`);
+                
+                // For demo purposes, simulate tutorial completion after 3 seconds
+                setTimeout(() => {
+                    completeTutorial(tutorialId);
+                }, 3000);
+            } else {
+                // Basic fallback
+                showNotification(`🚀 Starting tutorial: ${tutorialId.replace('-', ' ')}`);
+            }
+        }
+        
+        function completeTutorial(tutorialId) {
+            if (progressTracker) {
+                const timeSpent = 30 * 60 * 1000; // 30 minutes in milliseconds
+                const accuracy = Math.floor(Math.random() * 20) + 80; // 80-100% accuracy
+                
+                // Emit tutorial complete event
+                const event = new CustomEvent('tutorial:complete', { 
+                    detail: { tutorialId, timeSpent, accuracy } 
+                });
+                document.dispatchEvent(event);
+                
+                showNotification(`✅ Tutorial completed! +${50 + (accuracy-80)*2} XP`, 'success');
+            }
+        }
+
+        function startLab(labId) {
+            if (typeof LabEnvironment !== 'undefined' && window.labEnvironment) {
+                window.labEnvironment.startLab(labId);
+            } else {
+                showNotification(`🧪 Starting lab: ${labId.replace('-', ' ')}`);
+                
+                // Fallback simulation for labs not yet implemented
+                setTimeout(() => {
+                    const timeSpent = 45 * 60 * 1000; // 45 minutes
+                    const score = Math.floor(Math.random() * 30) + 70; // 70-100% score
+                    
+                    const event = new CustomEvent('lab:complete', {
+                        detail: { labId, timeSpent, score }
+                    });
+                    document.dispatchEvent(event);
+                    
+                    showNotification(`🎉 Lab completed! Score: ${score}%`, 'success');
+                }, 5000);
+            }
+        }
+
+        // Initialize progress system when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeProgressSystem);
+        } else {
+            initializeProgressSystem();
+        }
+    </script>
+</body>
+</html>
