@@ -529,10 +529,16 @@ output "instance_name" {
                 <div class="tutorial-container">
                     <div class="tutorial-header">
                         <div class="tutorial-info">
-                            <button id="sidebar-toggle" class="sidebar-toggle" onclick="tutorialEngine.toggleSidebar()">
-                                <span class="toggle-icon">◀</span>
+                            <button id="sidebar-toggle" class="sidebar-toggle" title="Toggle Sidebar" onclick="tutorialEngine.toggleSidebar()">
+                                <span class="toggle-icon">☰</span>
                             </button>
-                            <h2 id="tutorial-title">Tutorial Title</h2>
+                            <button id="content-panel-toggle" class="content-panel-toggle" title="Toggle Content Panel" onclick="tutorialEngine.toggleContentPanel()">
+                                <span class="toggle-icon">📋</span>
+                            </button>
+                            <div class="tutorial-title-info">
+                                <h2 id="tutorial-title">Tutorial Title</h2>
+                                <h3 id="step-title">Step Title</h3>
+                            </div>
                             <div class="tutorial-meta">
                                 <span id="tutorial-progress">Step 1 of 5</span>
                                 <span id="tutorial-time">⏱️ 0 min</span>
@@ -543,6 +549,7 @@ output "instance_name" {
                     </div>
                     
                     <div class="tutorial-body">
+                        <!-- Left Sidebar -->
                         <div class="tutorial-sidebar" id="tutorial-sidebar">
                             <div class="tutorial-steps" id="tutorial-steps">
                                 <!-- Steps will be populated here -->
@@ -558,12 +565,9 @@ output "instance_name" {
                             </div>
                         </div>
                         
-                        <div class="tutorial-content">
-                            <div class="step-content" id="step-content">
-                                <!-- Current step content -->
-                            </div>
-                            
-                            <div id="step-editor" class="step-editor" style="display: none;">
+                        <!-- Center Editor Area -->
+                        <div class="tutorial-editor-area">
+                            <div id="step-editor" class="step-editor">
                                 <div class="editor-container">
                                     <div class="editor-header">
                                         <h4>💻 Code Editor</h4>
@@ -589,6 +593,13 @@ output "instance_name" {
                                 <button id="complete-tutorial" class="btn btn-success" onclick="tutorialEngine.completeTutorial()" style="display: none;">
                                     🎉 Complete Tutorial
                                 </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Content Panel -->
+                        <div class="tutorial-content-panel" id="tutorial-content-panel">
+                            <div class="step-content" id="step-content">
+                                <!-- Current step content -->
                             </div>
                         </div>
                     </div>
@@ -715,11 +726,21 @@ output "instance_name" {
         // Load step content
         document.getElementById('step-content').innerHTML = step.content;
         
+        // Update step title in header
+        const stepTitleElement = document.getElementById('step-title');
+        if (stepTitleElement) {
+            stepTitleElement.textContent = step.title;
+        }
+        
         // Setup editor if coding step
         if (step.type === 'coding') {
             this.setupStepEditor(step);
+            // Show 3-panel layout for coding steps
+            document.body.classList.add('coding-layout');
         } else {
             document.getElementById('step-editor').style.display = 'none';
+            // Use 2-panel layout for non-coding steps (sidebar + expanded content)
+            document.body.classList.remove('coding-layout');
         }
         
         // Update navigation buttons
@@ -914,10 +935,24 @@ output "instance_name" {
         
         if (isCollapsed) {
             sidebar.classList.remove('collapsed');
-            toggle.textContent = '◀';
+            toggle.textContent = '☰';
         } else {
             sidebar.classList.add('collapsed');
             toggle.textContent = '▶';
+        }
+    }
+
+    toggleContentPanel() {
+        const panel = document.getElementById('tutorial-content-panel');
+        const toggle = document.querySelector('.content-panel-toggle .toggle-icon');
+        const isCollapsed = panel.classList.contains('collapsed');
+        
+        if (isCollapsed) {
+            panel.classList.remove('collapsed');
+            toggle.textContent = '📋';
+        } else {
+            panel.classList.add('collapsed');
+            toggle.textContent = '◀';
         }
     }
 
@@ -1148,20 +1183,30 @@ output "instance_name" {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                padding: 1.5rem 2rem;
+                padding: 0.5rem 1rem;
                 background: linear-gradient(135deg, #2563eb, #1d4ed8);
                 color: white;
+                min-height: 40px;
+                flex-shrink: 0;
+            }
+            
+            .tutorial-info {
+                display: flex;
+                align-items: center;
+                flex-wrap: nowrap;
+                flex: 1;
+                min-width: 0;
             }
             
             .tutorial-info h2 {
-                margin: 0 0 0.5rem 0;
-                font-size: 1.5rem;
+                margin: 0 0 0.25rem 0;
+                font-size: 1.25rem;
             }
             
             .tutorial-meta {
                 display: flex;
-                gap: 2rem;
-                font-size: 0.9rem;
+                gap: 1.5rem;
+                font-size: 0.8rem;
                 opacity: 0.9;
             }
             
@@ -1179,6 +1224,65 @@ output "instance_name" {
             
             .close-tutorial:hover {
                 opacity: 1;
+            }
+            
+            .tutorial-info {
+                display: flex;
+                align-items: center;
+                flex-wrap: nowrap;
+                flex: 1;
+                min-width: 0;
+                gap: 1rem;
+            }
+            
+            .tutorial-title-info {
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+                flex: 1;
+            }
+            
+            .tutorial-title-info h2 {
+                margin: 0;
+                font-size: 1.1rem;
+                font-weight: 600;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .tutorial-title-info h3 {
+                margin: 0;
+                font-size: 0.9rem;
+                font-weight: 500;
+                opacity: 0.9;
+                line-height: 1;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .content-panel-toggle {
+                background: rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                color: white;
+                padding: 0.3rem 0.5rem;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 1rem;
+                transition: all 0.2s;
+                min-width: 36px;
+                height: 32px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                vertical-align: middle;
+                flex-shrink: 0;
+            }
+            
+            .content-panel-toggle:hover {
+                background: rgba(255, 255, 255, 0.3);
             }
             
             .tutorial-body {
@@ -1216,16 +1320,19 @@ output "instance_name" {
                 background: rgba(255, 255, 255, 0.2);
                 border: 1px solid rgba(255, 255, 255, 0.3);
                 color: white;
-                padding: 0.5rem;
+                padding: 0.3rem 0.5rem;
                 border-radius: 6px;
                 cursor: pointer;
                 font-size: 1rem;
                 transition: all 0.2s;
-                margin-right: 1rem;
-                min-width: 40px;
-                display: flex;
+                margin-right: 0.75rem;
+                min-width: 36px;
+                height: 32px;
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                vertical-align: middle;
+                flex-shrink: 0;
             }
             
             .sidebar-toggle:hover {
@@ -1299,55 +1406,101 @@ output "instance_name" {
                 gap: 0.5rem;
             }
             
-            .tutorial-content {
+            /* Center Editor Area */
+            .tutorial-editor-area {
                 flex: 1;
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
+                background: #ffffff;
+            }
+            
+            /* Right Content Panel */
+            .tutorial-content-panel {
+                width: 30%;
+                background: #f8fafc;
+                border-left: 1px solid #e2e8f0;
+                display: flex;
+                flex-direction: column;
+                transition: all 0.3s ease;
+                position: relative;
+                overflow: hidden;
+            }
+            
+            /* Non-coding layout - hide editor, expand content panel */
+            body:not(.coding-layout) .tutorial-editor-area {
+                display: none;
+            }
+            
+            body:not(.coding-layout) .tutorial-content-panel {
+                width: calc(100% - 400px); /* Full width minus sidebar */
+                border-left: none;
+            }
+            
+            /* When sidebar is collapsed in non-coding layout */
+            body:not(.coding-layout) .tutorial-sidebar.collapsed + .tutorial-editor-area + .tutorial-content-panel {
+                width: 100%;
+            }
+            
+            .tutorial-content-panel.collapsed {
+                width: 0;
+                min-width: 0;
             }
             
             .step-content {
-                flex: 1;
-                padding: 2rem 3rem;
+                padding: 1.5rem;
                 overflow-y: auto;
-                font-size: 18px;
-                line-height: 1.8;
+                height: 100%;
+                overflow-y: auto;
+                font-size: 16px;
+                line-height: 1.6;
                 max-width: none;
                 background: #ffffff;
                 border-left: 1px solid #e2e8f0;
+                color: #1e293b;
             }
             
             .step-content h3 {
-                font-size: 2.5rem;
-                margin-bottom: 2rem;
-                color: #1e293b;
+                font-size: 1.8rem;
+                margin-bottom: 1rem;
+                color: #0f172a;
                 font-weight: 700;
+                text-shadow: none;
+                margin-top: 0;
             }
             
             .step-content h4 {
-                font-size: 1.5rem;
-                margin: 2.5rem 0 1.5rem 0;
-                color: #374151;
+                font-size: 1.2rem;
+                margin: 1.5rem 0 1rem 0;
+                color: #1e293b;
                 font-weight: 600;
             }
             
             .step-content p {
-                margin-bottom: 1.5rem;
-                font-size: 18px;
-                line-height: 1.8;
-                color: #374151;
+                margin-bottom: 1rem;
+                font-size: 16px;
+                line-height: 1.6;
+                color: #334155;
+                font-weight: 400;
             }
             
             .step-content ul, .step-content ol {
-                margin-bottom: 2rem;
-                padding-left: 2.5rem;
+                margin-bottom: 1.5rem;
+                padding-left: 1.5rem;
+                color: #334155;
             }
             
             .step-content li {
-                margin-bottom: 1rem;
-                line-height: 1.7;
-                font-size: 18px;
-                color: #374151;
+                margin-bottom: 0.5rem;
+                line-height: 1.5;
+                font-size: 16px;
+                color: #334155;
+                font-weight: 400;
+            }
+            
+            .step-content strong {
+                color: #0f172a;
+                font-weight: 600;
             }
             }
             
@@ -1438,39 +1591,147 @@ output "instance_name" {
             
             /* Task Requirements Styling */
             .task-requirements {
-                background: #fefce8;
-                border: 2px solid #facc15;
+                background: #fef3c7;
+                border: 2px solid #f59e0b;
                 border-radius: 8px;
-                padding: 1.5rem;
-                margin: 1.5rem 0;
+                padding: 1rem;
+                margin: 1rem 0;
+                box-shadow: 0 4px 6px rgba(245, 158, 11, 0.1);
+            }
+            
+            .task-requirements h4 {
+                color: #92400e !important;
+                margin-top: 0 !important;
+                margin-bottom: 0.5rem !important;
+                font-size: 1.1rem !important;
+                font-weight: 600 !important;
+            }
+            
+            .task-requirements p {
+                color: #92400e !important;
+                font-weight: 500 !important;
+                margin-bottom: 0.5rem !important;
             }
             
             .task-requirements ol {
-                margin: 1rem 0 0 0;
-                padding-left: 1.5rem;
+                margin: 0.5rem 0 0 0;
+                padding-left: 1.2rem;
+                color: #92400e !important;
             }
             
             .task-requirements li {
-                margin-bottom: 0.75rem;
-                line-height: 1.6;
+                margin-bottom: 0.4rem;
+                line-height: 1.4;
+                color: #78350f !important;
+                font-weight: 400 !important;
+                font-size: 15px;
             }
             
             .task-requirements strong {
-                color: #92400e;
+                color: #78350f !important;
+                font-weight: 600 !important;
             }
             
             /* Help Tip Styling */
             .help-tip {
-                background: #ecfdf5;
-                border: 1px solid #10b981;
+                background: #dcfce7;
+                border: 2px solid #10b981;
                 border-radius: 8px;
                 padding: 1rem;
-                margin: 1.5rem 0;
+                margin: 1rem 0;
                 border-left: 4px solid #10b981;
+                box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
             }
             
             .help-tip strong {
-                color: #047857;
+                color: #047857 !important;
+                font-weight: 600 !important;
+            }
+            
+            .help-tip ul {
+                margin: 0.5rem 0 0 0;
+                padding-left: 1.2rem;
+                color: #047857 !important;
+            }
+            
+            .help-tip li {
+                color: #065f46 !important;
+                font-weight: 400 !important;
+                margin-bottom: 0.3rem;
+                line-height: 1.4;
+                font-size: 15px;
+            }
+            
+            /* Note Styling */
+            .note {
+                background: #f0f9ff;
+                border: 2px solid #0ea5e9;
+                border-radius: 8px;
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+                border-left: 4px solid #0ea5e9;
+                box-shadow: 0 4px 6px rgba(14, 165, 233, 0.1);
+            }
+            
+            .note h4,
+            .note h5 {
+                color: #0c4a6e !important;
+                margin-top: 0 !important;
+                margin-bottom: 1rem !important;
+                font-weight: 600 !important;
+            }
+            
+            .note p {
+                color: #0c4a6e !important;
+                font-weight: 400 !important;
+                margin-bottom: 1rem !important;
+                line-height: 1.6;
+            }
+            
+            .note strong {
+                color: #075985 !important;
+                font-weight: 600 !important;
+            }
+            
+            .note ul {
+                margin: 1rem 0;
+                padding-left: 1.5rem;
+                color: #0c4a6e !important;
+            }
+            
+            .note li {
+                color: #0c4a6e !important;
+                margin-bottom: 0.5rem;
+            }
+            
+            /* Code Block Styling */
+            .step-content pre {
+                background: #f8fafc !important;
+                border: 2px solid #e2e8f0 !important;
+                border-radius: 8px !important;
+                padding: 1.5rem !important;
+                margin: 1.5rem 0 !important;
+                overflow-x: auto !important;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+            }
+            
+            .step-content code {
+                font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace !important;
+                font-size: 0.9rem !important;
+                line-height: 1.5 !important;
+                color: #1e293b !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            
+            /* Inline code styling */
+            .step-content p code, 
+            .step-content li code {
+                background: #f1f5f9 !important;
+                color: #475569 !important;
+                padding: 0.25rem 0.5rem !important;
+                border-radius: 4px !important;
+                font-size: 0.875rem !important;
             }
             
             /* Floating Reference Panel */
